@@ -9,5 +9,33 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261207-224004-A1F8-KageyExplicitCycleColoredFixedPointBijection",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $c_k(\\pi)$ count the cycles of length exactly $k$ in $\\pi\\in S_{kn}$, and let $f_k(\\sigma)$ count the fixed points of $\\sigma\\in(\\mathbb Z/k\\mathbb Z)\\wr S_n$ as defined below. For $0\\leq\\alpha,\\beta\\leq n$, Kagey’s equation (5.7) asks for an explicit bijection from the fiber $(c_k,f_k)=(\\alpha,\\beta)$ to the fiber $(c_k,f_k)=(\\beta,\\alpha)$. Lemma 3.7 of the 2021 paper yields equality of the fiber sizes for $k\\geq 2$, and $k=1$ is elementary.\n\nVerify the specific algorithm of Kagey and Mawhinney (2026). In the Stanley word of $\\pi$, group consecutive letters into blocks of size $k$. Let $\\delta$ be the permutation whose cycles are those blocks, let $\\widehat{\\tau}$ be the word of ranks of the block maxima, and assign each rank a color given by the distance from its block maximum to the next record or end sentinel, taken modulo $k$. This gives $F(\\pi)=(\\delta,\\sigma)$. Undo $F$ by putting the cycles of $\\delta$ in the order specified by $\\widehat{\\tau}$ and rotating them from right to left according to the supplied colors. For every input $(\\pi,\\sigma')$, prove that the resulting map $(\\pi,\\sigma')\\mapsto(F^{-1}(\\delta,\\sigma'),\\sigma)$ returns an output, exchanges $c_k$ and $f_k$, and returns the original input on its second application. Its restrictions give the two inverse maps in (5.7).",
+          "title": "Kagey’s explicit bijection exchanging k-cycles and colored fixed points (§5.3)",
+          "value": "The construction matches the two equidistributed statistics by a reversible map on individual inputs. Restricting it to each fiber gives the requested bijections in one uniform construction."
+        },
+        "zh": {
+          "statement": "记 $c_k(\\pi)$ 为 $\\pi\\in S_{kn}$ 中长度恰为 $k$ 的循环数，记 $f_k(\\sigma)$ 为 $\\sigma\\in(\\mathbb Z/k\\mathbb Z)\\wr S_n$ 中按下文定义的带色不动点数。对 $0\\leq\\alpha,\\beta\\leq n$，Kagey 的式 (5.7) 要求构造从 $(c_k,f_k)=(\\alpha,\\beta)$ 的纤维到 $(c_k,f_k)=(\\beta,\\alpha)$ 的显式双射。2021 年原文的引理 3.7 在 $k\\geq 2$ 时推出这两个纤维等势。$k=1$ 时可直接交换两个置换。\n\n验证 Kagey 与 Mawhinney（2026）的具体算法。将 $\\pi$ 的 Stanley 字按顺序分成长度为 $k$ 的块。令 $\\delta$ 为以这些块作循环的置换，令 $\\widehat{\\tau}$ 为各块最大字母的秩组成的字，并给各秩分配颜色，其值为对应最大字母到下一个从左至右的新最大值或字末哨兵的距离模 $k$。由此得到 $F(\\pi)=(\\delta,\\sigma)$。求逆时按 $\\widehat{\\tau}$ 重排 $\\delta$ 的循环，并依给定颜色从右到左旋转各块。证明对每个输入 $(\\pi,\\sigma')$，由此得到的映射 $(\\pi,\\sigma')\\mapsto(F^{-1}(\\delta,\\sigma'),\\sigma)$ 都有输出、交换两项统计量，且应用两次恢复原输入。将它限制到两个纤维即得到式 (5.7) 所求的互逆映射。",
+          "title": "Kagey 第 5.3 节交换 k 循环数与带色不动点数的显式双射问题",
+          "value": "该构造在具体输入上用可逆映射配对两个同分布的统计量。限制到各纤维后，同一构造就给出原题所求的一族双射。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Peter Kagey"
+        ],
+        "locator": "arXiv:2112.05281v1, §5.3 “An elusive bijection”, equation (5.7), pp. 20–21 (10 December 2021).",
+        "path": "README.md",
+        "prior_credit": "Peter Kagey posed the explicit construction in 2021. His Lemma 3.7 supplies the fiber cardinality identity for k ≥ 2. Peter Kagey and Kai Mawhinney gave the written construction and proof in arXiv:2602.11061v1 (2026), Theorems 1.4, 2.3, and 3.7. The Lean target fixes that algorithm in Stanley word coordinates.",
+        "revision": "5b548dacf20a5be676d9e1492c5ede51b2719e6b",
+        "sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58"
+      },
+      "state": "preparing",
+      "target_digest": "8fedb58ab654bb4a26752f4296e7f5811e96ad75a182b567a4a08cce2681d2b5"
+    }
+  }
 }
