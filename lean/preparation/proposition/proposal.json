@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "$k,n$ are positive integers. Write a wreath-product element as $(x,\\tau)$ with $x\\in(\\mathbb Z/k\\mathbb Z)^n$ and $\\tau\\in S_n$.",
+      "id": "positive-parameters-and-domains",
+      "lean_fragment": "∀ (k n : Nat) (hk : 0 < k), 0 < n →\n    ∀ input : Kagey53.Input k n,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its fixed points are the indices $i$ with $\\tau(i)=i$ and $x_i=0$.",
+      "id": "statistics",
+      "lean_fragment": "def Kagey53.kCycles (k : Nat) {n : Nat} (π : Kagey53.Word (k * n)) : Nat :=\n  (Kagey53.cycles π.val).countP (fun cycle => cycle.length == k)\n\ndef Kagey53.coloredFixedPoints {k n : Nat} (σ : Kagey53.Colored k n) : Nat :=\n  (Kagey53.cycles σ.2.val).countP fun cycle =>\n    match cycle with\n    | [letter] => if h : letter < n then (σ.1 ⟨letter, h⟩).val == 0 else false\n    | _ => false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the Stanley word of $\\pi$, group consecutive letters into blocks of size $k$. Let $\\delta$ be the permutation whose cycles are those blocks",
+      "id": "block-cycles",
+      "lean_fragment": "  let blocks := Kagey53.blocksOf k n π.val\n  let canonicalBlocks := blocks.map fun block =>\n    Kagey53.shiftLeft (block.idxOf (Kagey53.leader block)) block\n  let δ := canonicalBlocks.mergeSort (fun left right => Kagey53.leader left ≤ Kagey53.leader right)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "let $\\widehat{\\tau}$ be the word of ranks of the block maxima",
+      "id": "leader-ranks",
+      "lean_fragment": "  let ranks := distances.map fun (head, _) =>\n    distances.countP (fun entry => entry.1 < head)\n  let τ ← Kagey53.asWord n ranks",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "assign each rank a color given by the distance from its block maximum to the next record or end sentinel, taken modulo $k$.",
+      "id": "color-distance",
+      "lean_fragment": "    let head := Kagey53.leader block\n    let nextMax := max prefixMax head\n    let distance := Kagey53.distanceFromBlockStart k nextMax rest.flatten - block.idxOf head\n    (head, distance) :: Kagey53.leaderDistances k nextMax rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Undo $F$ by putting the cycles of $\\delta$ in the order specified by $\\widehat{\\tau}$ and rotating them from right to left according to the supplied colors.",
+      "id": "decoder",
+      "lean_fragment": "    let nextMax := max prefixMax (Kagey53.leader block)\n    let suffix := Kagey53.restoreBlocks colors nextMax rest\n    let distance := Kagey53.distanceFromBlockStart k nextMax suffix\n    let shift := ((colors rank).val + k - distance % k) % k\n    Kagey53.shiftLeft shift block ++ suffix",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every input $(\\pi,\\sigma')$, prove that the resulting map $(\\pi,\\sigma')\\mapsto(F^{-1}(\\delta,\\sigma'),\\sigma)$ returns an output, exchanges $c_k$ and $f_k$, and returns the original input on its second application.",
+      "id": "statistic-swap-and-involution",
+      "lean_fragment": "      ∃ output : Kagey53.Input k n,\n        Kagey53.swapStatistics hk input = some output ∧\n        Kagey53.kCycles k output.1 = Kagey53.coloredFixedPoints input.2 ∧\n        Kagey53.coloredFixedPoints output.2 = Kagey53.kCycles k input.1 ∧\n        Kagey53.swapStatistics hk output = some input",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "to the fiber $(c_k,f_k)=(\\beta,\\alpha)$.",
+      "id": "fiber-bijections",
+      "lean_fragment": "        Kagey53.kCycles k output.1 = Kagey53.coloredFixedPoints input.2 ∧\n        Kagey53.coloredFixedPoints output.2 = Kagey53.kCycles k input.1 ∧\n        Kagey53.swapStatistics hk output = some input",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5b548dacf20a5be676d9e1492c5ede51b2719e6b",
+  "reading": {
+    "en": {
+      "contribution": "The target checks the specific block-and-rotation algorithm, its totality, both statistic equalities, and its involution law in Stanley coordinates.",
+      "credit": "Peter Kagey posed the construction problem in arXiv:2112.05281v1 §5.3 and gave the normalized count identity in Lemma 3.7. Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1.",
+      "motivation": "Equation (5.7) asks to match individual permutations and colored permutations after exchanging their statistics. The normalized counts give the same size for the two fibers.",
+      "statement": "Let $c_k(\\pi)$ count the cycles of length exactly $k$ in $\\pi\\in S_{kn}$, and let $f_k(\\sigma)$ count the fixed points of $\\sigma\\in(\\mathbb Z/k\\mathbb Z)\\wr S_n$ as defined below. For $0\\leq\\alpha,\\beta\\leq n$, Kagey’s equation (5.7) asks for an explicit bijection from the fiber $(c_k,f_k)=(\\alpha,\\beta)$ to the fiber $(c_k,f_k)=(\\beta,\\alpha)$. Lemma 3.7 of the 2021 paper yields equality of the fiber sizes for $k\\geq 2$, and $k=1$ is elementary.\n\nVerify the specific algorithm of Kagey and Mawhinney (2026). In the Stanley word of $\\pi$, group consecutive letters into blocks of size $k$. Let $\\delta$ be the permutation whose cycles are those blocks, let $\\widehat{\\tau}$ be the word of ranks of the block maxima, and assign each rank a color given by the distance from its block maximum to the next record or end sentinel, taken modulo $k$. This gives $F(\\pi)=(\\delta,\\sigma)$. Undo $F$ by putting the cycles of $\\delta$ in the order specified by $\\widehat{\\tau}$ and rotating them from right to left according to the supplied colors. For every input $(\\pi,\\sigma')$, prove that the resulting map $(\\pi,\\sigma')\\mapsto(F^{-1}(\\delta,\\sigma'),\\sigma)$ returns an output, exchanges $c_k$ and $f_k$, and returns the original input on its second application. Its restrictions give the two inverse maps in (5.7).",
+      "title": "Kagey’s explicit bijection exchanging k-cycles and colored fixed points (§5.3)"
+    },
+    "zh": {
+      "contribution": "题面在 Stanley 字坐标中验证指定算法有输出、交换两项统计量，并且作用两次恢复输入。",
+      "credit": "Peter Kagey 在 2021 年提出构造问题并给出归一化计数。Peter Kagey 与 Kai Mawhinney 于 2026 年发表具体构造及书面证明。",
+      "motivation": "式 (5.7) 要求把交换两种统计量前后的纤维显式配对。归一化计数已给出两个纤维等势。",
+      "statement": "记 $c_k(\\pi)$ 为 $\\pi\\in S_{kn}$ 中长度恰为 $k$ 的循环数，记 $f_k(\\sigma)$ 为 $\\sigma\\in(\\mathbb Z/k\\mathbb Z)\\wr S_n$ 中按下文定义的带色不动点数。对 $0\\leq\\alpha,\\beta\\leq n$，Kagey 的式 (5.7) 要求构造从 $(c_k,f_k)=(\\alpha,\\beta)$ 的纤维到 $(c_k,f_k)=(\\beta,\\alpha)$ 的显式双射。2021 年原文的引理 3.7 在 $k\\geq 2$ 时推出这两个纤维等势。$k=1$ 时可直接交换两个置换。\n\n验证 Kagey 与 Mawhinney（2026）的具体算法。将 $\\pi$ 的 Stanley 字按顺序分成长度为 $k$ 的块。令 $\\delta$ 为以这些块作循环的置换，令 $\\widehat{\\tau}$ 为各块最大字母的秩组成的字，并给各秩分配颜色，其值为对应最大字母到下一个从左至右的新最大值或字末哨兵的距离模 $k$。由此得到 $F(\\pi)=(\\delta,\\sigma)$。求逆时按 $\\widehat{\\tau}$ 重排 $\\delta$ 的循环，并依给定颜色从右到左旋转各块。证明对每个输入 $(\\pi,\\sigma')$，由此得到的映射 $(\\pi,\\sigma')\\mapsto(F^{-1}(\\delta,\\sigma'),\\sigma)$ 都有输出、交换两项统计量，且应用两次恢复原输入。将它限制到两个纤维即得到式 (5.7) 所求的互逆映射。",
+      "title": "Kagey 第 5.3 节交换 k 循环数与带色不动点数的显式双射问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261207-224004-A1F8-KageyExplicitCycleColoredFixedPointBijection",
+  "review_scope": {
+    "boundary_cases": "The bound n on both statistics follows from the available letters and colored indices. The positive-size cases k=1 and n=1, the final sentinel, empty fibers and diagonal fibers were checked. At n=0 both groups have one element and the empty word model extends trivially.",
+    "correspondence": {
+      "conclusion": "The total output law, both equalities and involution law are Theorem 1.4 for the explicit F of Definition 1.10, using the permutation-first order of equation (5.7).",
+      "correspondence": "A Stanley word is obtained by dropping parentheses from largest-first cycles ordered by their leaders. Inverse parsing cuts at records. The zero-based relabeling preserves all comparisons and index differences.",
+      "definitions": "Definitions 1.1 and 1.5–1.10 of arXiv:2602.11061v1 give the two statistics and encoding coordinates. Definitions 3.1, 3.3, 3.6, Proposition 3.4 and the proof of Lemma 3.5 give the ordered rotations and sentinel.",
+      "hypotheses": "The Lean statement takes positive k,n and an arbitrary pair of underlying group elements. The input types make the letter and color constraints intrinsic.",
+      "reviewer": "site-review-00fVfr7J_qbewJ6UDHUQIqU8-4SfTHpnZmcQxdo6z2Q",
+      "scope": "The original problem asks for explicit fiber bijections. This instance verifies the particular construction of Kagey and Mawhinney and thereby supplies the bijections for all admissible fibers.",
+      "source_statement": "Kagey, arXiv:2112.05281v1, §5.3, printed pp. 20–21, equation (5.7): “Cₖ(n, α) × Fₖ(n, β) → Cₖ(n, β) × Fₖ(n, α).” The next sentence reads “This bijection has proven to be elusive to construct outside of the special cases where n = 1 or k = 1.”"
+    },
+    "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+    "domains": "The alphabet is 0 through m-1 with each letter once in Word m, and the colored component ranges over all Fin n → Fin k and all Word n. Their product represents S_kn × S(k,n).",
+    "nonvacuity": "Range words and zero colors give inhabitants at every positive size. Option outputs are tested by equality to some output on all inputs. Both statistics are computed directly from their own coordinates.",
+    "preparer": "site-publication-5b548dacf20a5be676d9e1492c5ede51b2719e6b",
+    "reviewer": "site-review-00fVfr7J_qbewJ6UDHUQIqU8-4SfTHpnZmcQxdo6z2Q",
+    "source_sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58",
+    "target_digest": "8fedb58ab654bb4a26752f4296e7f5811e96ad75a182b567a4a08cce2681d2b5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Peter Kagey"
+    ],
+    "locator": "arXiv:2112.05281v1, §5.3 “An elusive bijection”, equation (5.7), pp. 20–21 (10 December 2021).",
+    "path": "README.md",
+    "prior_credit": "Peter Kagey posed the explicit construction in 2021. His Lemma 3.7 supplies the fiber cardinality identity for k ≥ 2. Peter Kagey and Kai Mawhinney gave the written construction and proof in arXiv:2602.11061v1 (2026), Theorems 1.4, 2.3, and 3.7. The Lean target fixes that algorithm in Stanley word coordinates.",
+    "revision": "5b548dacf20a5be676d9e1492c5ede51b2719e6b",
+    "sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58"
+  },
+  "source_digest": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58",
+  "sources": {
+    "README.md": {
+      "sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.List.Basic\n\n/-- A permutation in Stanley word coordinates. Letters are zero-based. -/\ndef Kagey53.Word (size : Nat) := { letters : List Nat // letters.Perm (List.range size) }\n\n/-- The color at each letter and the Stanley word of the underlying permutation. -/\nabbrev Kagey53.Colored (k n : Nat) := (Fin n → Fin k) × Kagey53.Word n\n\nabbrev Kagey53.Input (k n : Nat) := Kagey53.Word (k * n) × Kagey53.Colored k n\n\ndef Kagey53.asWord (size : Nat) (letters : List Nat) : Option (Kagey53.Word size) :=\n  if valid : letters.Perm (List.range size) then some ⟨letters, valid⟩ else none\n\n/-- Cut the Stanley word at the successive left-to-right record letters. -/\ndef Kagey53.cycles (letters : List Nat) : List (List Nat) :=\n  match letters with\n  | [] => []\n  | first :: rest => scan first [first] [] rest\nwhere\n  scan (record : Nat) (currentRev : List Nat) (completeRev : List (List Nat)) :\n      List Nat → List (List Nat)\n    | [] => (currentRev.reverse :: completeRev).reverse\n    | letter :: remaining =>\n      if record < letter then\n        scan letter [letter] (currentRev.reverse :: completeRev) remaining\n      else\n        scan record (letter :: currentRev) completeRev remaining\n\ndef Kagey53.kCycles (k : Nat) {n : Nat} (π : Kagey53.Word (k * n)) : Nat :=\n  (Kagey53.cycles π.val).countP (fun cycle => cycle.length == k)\n\ndef Kagey53.coloredFixedPoints {k n : Nat} (σ : Kagey53.Colored k n) : Nat :=\n  (Kagey53.cycles σ.2.val).countP fun cycle =>\n    match cycle with\n    | [letter] => if h : letter < n then (σ.1 ⟨letter, h⟩).val == 0 else false\n    | _ => false\n\ndef Kagey53.blocksOf (k : Nat) : Nat → List Nat → List (List Nat)\n  | 0, _ => []\n  | count + 1, word =>\n    let (block, rest) := word.splitAt k\n    block :: Kagey53.blocksOf k count rest\n\ndef Kagey53.leader (block : List Nat) : Nat := block.foldl max 0\n\ndef Kagey53.shiftLeft (shift : Nat) (block : List Nat) : List Nat :=\n  block.drop shift ++ block.take shift\n\n/-- From the start of this block to the next record after its leader.\n    The word boundary serves as the sentinel. -/\ndef Kagey53.distanceFromBlockStart (k prefixMax : Nat) (suffix : List Nat) : Nat :=\n  k + suffix.findIdx (fun letter => prefixMax < letter)\n\n/-- For each block, pair its leader with the distance to the next record. -/\ndef Kagey53.leaderDistances (k : Nat) (prefixMax : Nat) :\n    List (List Nat) → List (Nat × Nat)\n  | [] => []\n  | block :: rest =>\n    let head := Kagey53.leader block\n    let nextMax := max prefixMax head\n    let distance := Kagey53.distanceFromBlockStart k nextMax rest.flatten - block.idxOf head\n    (head, distance) :: Kagey53.leaderDistances k nextMax rest\n\n/-- Definitions 1.6–1.10. The first output holds the cycles of δ in canonical order. -/\ndef Kagey53.encode {k n : Nat} (hk : 0 < k) (π : Kagey53.Word (k * n)) :\n    Option (List (List Nat) × Kagey53.Colored k n) := do\n  let blocks := Kagey53.blocksOf k n π.val\n  let canonicalBlocks := blocks.map fun block =>\n    Kagey53.shiftLeft (block.idxOf (Kagey53.leader block)) block\n  let δ := canonicalBlocks.mergeSort (fun left right => Kagey53.leader left ≤ Kagey53.leader right)\n  let distances := Kagey53.leaderDistances k 0 blocks\n  let rankedDistances := distances.mergeSort (fun left right => left.1 ≤ right.1)\n  let ranks := distances.map fun (head, _) =>\n    distances.countP (fun entry => entry.1 < head)\n  let τ ← Kagey53.asWord n ranks\n  if h : rankedDistances.length = n then\n    let colors (i : Fin n) : Fin k :=\n      let distance := rankedDistances[i.val]'(by simpa only [h] using i.isLt)\n      ⟨distance.2 % k, Nat.mod_lt _ hk⟩\n    some (δ, colors, τ)\n  else\n    none\n\n/-- Rotate the canonical blocks from right to left, in the order specified by τ. -/\ndef Kagey53.restoreBlocks {k n : Nat} (colors : Fin n → Fin k) (prefixMax : Nat) :\n    List (Fin n × List Nat) → List Nat\n  | [] => []\n  | (rank, block) :: rest =>\n    let nextMax := max prefixMax (Kagey53.leader block)\n    let suffix := Kagey53.restoreBlocks colors nextMax rest\n    let distance := Kagey53.distanceFromBlockStart k nextMax suffix\n    let shift := ((colors rank).val + k - distance % k) % k\n    Kagey53.shiftLeft shift block ++ suffix\n\n/-- Definition 3.6 in Stanley word coordinates. -/\ndef Kagey53.decode {k n : Nat} (δ : List (List Nat)) (σ : Kagey53.Colored k n) :\n    Option (Kagey53.Word (k * n)) := do\n  let ordered ← σ.2.val.mapM fun rank => do\n    if h : rank < n then\n      let block ← δ[rank]?\n      some (⟨rank, h⟩, block)\n    else\n      none\n  Kagey53.asWord (k * n) (Kagey53.restoreBlocks σ.1 0 ordered)\n\n/-- Theorem 1.4, with the permutation coordinate first as in Kagey's (5.7). -/\ndef Kagey53.swapStatistics {k n : Nat} (hk : 0 < k) (input : Kagey53.Input k n) :\n    Option (Kagey53.Input k n) := do\n  let (δ, σ) ← Kagey53.encode hk input.1\n  let π' ← Kagey53.decode δ input.2\n  some (π', σ)\n\n/-- The specified algorithm gives an output on every input, exchanges the two\n    statistics, and returns the input when applied again to its output. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (k n : Nat) (hk : 0 < k), 0 < n →\n    ∀ input : Kagey53.Input k n,\n      ∃ output : Kagey53.Input k n,\n        Kagey53.swapStatistics hk input = some output ∧\n        Kagey53.kCycles k output.1 = Kagey53.coloredFixedPoints input.2 ∧\n        Kagey53.coloredFixedPoints output.2 = Kagey53.kCycles k input.1 ∧\n        Kagey53.swapStatistics hk output = some input\n",
+    "state": "preparing",
+    "target_digest": "8fedb58ab654bb4a26752f4296e7f5811e96ad75a182b567a4a08cce2681d2b5"
+  },
+  "target_id": "proposition"
+}

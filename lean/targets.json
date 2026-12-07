@@ -24,6 +24,30 @@
           "value": "该构造在具体输入上用可逆映射配对两个同分布的统计量。限制到各纤维后，同一构造就给出原题所求的一族双射。"
         }
       },
+      "review": {
+        "boundary_cases": "The bound n on both statistics follows from the available letters and colored indices. The positive-size cases k=1 and n=1, the final sentinel, empty fibers and diagonal fibers were checked. At n=0 both groups have one element and the empty word model extends trivially.",
+        "correspondence": {
+          "conclusion": "The total output law, both equalities and involution law are Theorem 1.4 for the explicit F of Definition 1.10, using the permutation-first order of equation (5.7).",
+          "correspondence": "A Stanley word is obtained by dropping parentheses from largest-first cycles ordered by their leaders. Inverse parsing cuts at records. The zero-based relabeling preserves all comparisons and index differences.",
+          "definitions": "Definitions 1.1 and 1.5–1.10 of arXiv:2602.11061v1 give the two statistics and encoding coordinates. Definitions 3.1, 3.3, 3.6, Proposition 3.4 and the proof of Lemma 3.5 give the ordered rotations and sentinel.",
+          "hypotheses": "The Lean statement takes positive k,n and an arbitrary pair of underlying group elements. The input types make the letter and color constraints intrinsic.",
+          "reviewer": "site-review-00fVfr7J_qbewJ6UDHUQIqU8-4SfTHpnZmcQxdo6z2Q",
+          "scope": "The original problem asks for explicit fiber bijections. This instance verifies the particular construction of Kagey and Mawhinney and thereby supplies the bijections for all admissible fibers.",
+          "source_statement": "Kagey, arXiv:2112.05281v1, §5.3, printed pp. 20–21, equation (5.7): “Cₖ(n, α) × Fₖ(n, β) → Cₖ(n, β) × Fₖ(n, α).” The next sentence reads “This bijection has proven to be elusive to construct outside of the special cases where n = 1 or k = 1.”"
+        },
+        "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+        "domains": "The alphabet is 0 through m-1 with each letter once in Word m, and the colored component ranges over all Fin n → Fin k and all Word n. Their product represents S_kn × S(k,n).",
+        "evidence": {
+          "audit_sha256": "c253def36b71d7790f221c378e9c3105942682471b05b03a28981bc498d9811f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "aad83f2f22ec17c638fd9c7ff524a4f380621a72bd82eedd9fbf32323a65cf2b"
+        },
+        "nonvacuity": "Range words and zero colors give inhabitants at every positive size. Option outputs are tested by equality to some output on all inputs. Both statistics are computed directly from their own coordinates.",
+        "preparer": "site-publication-5b548dacf20a5be676d9e1492c5ede51b2719e6b",
+        "reviewer": "site-review-00fVfr7J_qbewJ6UDHUQIqU8-4SfTHpnZmcQxdo6z2Q",
+        "source_sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58",
+        "target_digest": "8fedb58ab654bb4a26752f4296e7f5811e96ad75a182b567a4a08cce2681d2b5"
+      },
       "source": {
         "authors": [
           "Peter Kagey"
@@ -34,7 +58,7 @@
         "revision": "5b548dacf20a5be676d9e1492c5ede51b2719e6b",
         "sha256": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "8fedb58ab654bb4a26752f4296e7f5811e96ad75a182b567a4a08cce2681d2b5"
     }
   }
