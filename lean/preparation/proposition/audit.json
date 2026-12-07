@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Shifting each paper label down by one preserves order and ranks. Both special cases explicitly mentioned in §5.3, k = 1 and n = 1, are included. The degenerate n = 0 product would be a singleton.",
+      "clause": "positive-parameters-and-domains",
+      "conclusion": "Stanley coordinates give one word per symmetric-group element. Entrywise least nonnegative representatives give one Fin k vector per cyclic-color vector.",
+      "definitions": "Word m is the subtype of permutations of List.range m. Colored k n combines all Fin n → Fin k color vectors with Word n. Input uses Word (k * n) first.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "The quantified sizes have only the two positivity requirements. List.Perm imposes exactly the alphabet and uniqueness conditions of a permutation word.",
+      "nonvacuity": "List.range gives a word for each size and the zero color is available for all positive k.",
+      "quantifiers": "Both sizes range over positive integers, and every pair in the product is quantified.",
+      "scope_and_credit": "Peter Kagey posed the construction problem in arXiv:2112.05281v1 §5.3 and gave the normalized count identity in Lemma 3.7.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A first letter always begins a cycle, including zero. The final accumulated cycle is included and a singleton with nonzero color contributes zero.",
+      "clause": "statistics",
+      "conclusion": "The counts are cycles of length exactly k on the first coordinate and singleton cycles with zero color on the second, matching equation (5.7).",
+      "definitions": "cycles starts at the first letter and cuts before each successive strict left-to-right maximum. It reverses the accumulators to retain the original block and letter orders.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "The letters are pairwise distinct and exhaustive. Every singleton letter of a Word n is below n, and Fin k has exactly one representative of zero.",
+      "nonvacuity": "There are at most n cycles of length k on k*n letters and at most n colored fixed points. The identity word and zero colors attain n fixed points.",
+      "quantifiers": "Both counts are defined independently for every object of the corresponding input type.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Definition 1.1 requires both xᵢ = 0 and τ(i) = i. Definition 1.5 states that the inverse inserts a parenthesis “before each record read left to right”.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An offset of zero leaves a block intact. For k = 1 the n cycles are singletons and for n = 1 there is one cycle on the full alphabet.",
+      "clause": "block-cycles",
+      "conclusion": "Each rotation changes the starting letter of the same cycle. The ordered list is precisely the canonical representative of the paper's permutation δ of type (kⁿ).",
+      "definitions": "blocksOf repeatedly uses splitAt k. leader uses foldl max 0. shiftLeft uses drop followed by take and mergeSort places the distinct maxima in increasing order.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "Word validity gives length k*n with unique letters. Positive k makes every block nonempty and gives a unique maximum at an offset strictly below k.",
+      "nonvacuity": "The split consumes the full word. Disjoint blocks exhaust the letters and the canonical cycles keep those letters.",
+      "quantifiers": "Exactly n blocks are formed for each Word (k*n). Every block participates in the stored cycle list.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Definition 1.6 describes “re-parenthesizing into n disjoint k-cycles”, and Definitions 1.5 and 1.7 give the cycle convention and block indices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The largest maximum has rank n-1 and the smallest has rank zero. With one block the rank word is [0].",
+      "clause": "leader-ranks",
+      "conclusion": "The rank list is the paper's order-preserving relabeling of the block-leader word, and is stored in Stanley coordinates for τ.",
+      "definitions": "The zero-based rank equals the number of block maxima strictly below the current maximum. asWord checks the permutation condition required by Word n.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "Distinct entries of Word (k*n) imply distinct maxima, and leaderDistances emits one pair for every block.",
+      "nonvacuity": "Counting smaller leaders among n distinct values yields each of the n ranks exactly once, so asWord succeeds.",
+      "quantifiers": "The rank is taken once for each block maximum, in original block order.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Definition 1.8 says “re-indexing” the leader word to letters in [n], “preserving the relative order”.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "findIdx returns the suffix length when no letter matches, yielding the sentinel immediately after the last letter. The leader offset is below k, so subtraction is exact.",
+      "clause": "color-distance",
+      "conclusion": "The computed distance is the difference between the index of the next record or sentinel and the leader index. Its residue is the specified color.",
+      "definitions": "distanceFromBlockStart is k plus the first suffix index above the running maximum. The leader offset is subtracted, and encode sorts by leader and reduces distance.2 modulo k.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "Each leader is a block maximum and every later letter inside that block is smaller. The running maximum after the block is exactly the threshold for the next record.",
+      "nonvacuity": "Every block contributes a distance. Sorting preserves length n and Nat.mod_lt with hk supplies a valid Fin k value for every rank.",
+      "quantifiers": "One distance is assigned to each block leader and stored at the leader's rank in the color vector.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Definition 1.9 assigns the distance to the end of the cycle, and Definition 3.3 makes the sentinel and index difference explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty suffix at the last block gives d=k and the last shift equals its supplied color. With k=1 every shift is zero. Adding k prevents natural subtraction from truncating.",
+      "clause": "decoder",
+      "conclusion": "If d is the distance with the leader first, a left shift s gives a leader offset congruent to -s modulo k. The unique s in [0,k) with d+s congruent to the supplied color is the implemented shift.",
+      "definitions": "decode indexes the canonical cycles by the supplied rank word, restores the blocks, and uses asWord on the concatenation. restoreBlocks recurses on the right before choosing the current rotation.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "The rank word uses each rank below n once and encoded δ has n length-k cycles. Cyclic shifts preserve block maxima, so preceding blocks contribute their maxima regardless of their rotations.",
+      "nonvacuity": "All indexed lookups on encoded δ succeed. Reordering and rotating those disjoint cycles keeps one copy of every letter in the reconstructed word.",
+      "quantifiers": "The decoder can take any supplied colored permutation for each δ produced by encode.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Proposition 3.4 gives the invariance under rotation. The proof of Lemma 3.5 uses dᵢ(ŵ) in the shift congruence. Definition 3.6 and Theorem 3.7 give the inverse.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The same specification includes k = 1, where it swaps two ordinary permutation coordinates, and n = 1, where the unique rank uses the single-block rotation.",
+      "clause": "statistic-swap-and-involution",
+      "conclusion": "The first equality requires a successful output. The middle equalities exchange both statistics in the original fiber direction. The final equality gives the inverse from the exchanged fiber.",
+      "definitions": "swapStatistics encodes the first coordinate to (δ, σ), decodes (δ, input.2) to π′, and returns (π′, σ).",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "Positivity and valid input types are the only assumptions of the proposition. Totality of the algorithm and inversion of its output are conclusions.",
+      "nonvacuity": "The output must be the value of the particular Option-returning function. Any failed computation on a valid input would violate the first equality.",
+      "quantifiers": "For every fixed positive k,n and every product input, the four conjuncts refer to a single computed output.",
+      "scope_and_credit": "Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1. Theorem 1.4 calls the map “an involution”. Proposition 2.4 proves equality of the count for π and the count for f₂(π). This target puts the permutation first as in (5.7).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal fiber gets a self-involution. If one fiber is empty the reverse restriction forces the other to be empty as well.",
+      "clause": "fiber-bijections",
+      "conclusion": "On the (α,β)-fiber the equations give an output in (β,α). Applying the same law on that fiber gives the inverse and establishes a bijection.",
+      "definitions": "A fiber consists of the input pairs with the given ordered pair of statistics. The cycle and colored fixed-point counts each take values from zero to n.",
+      "dependencies": "The frozen Lean file imports Mathlib.Data.List.Basic. The registered environment is Lean 4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The definitions and target elaborated there.",
+      "hypotheses": "The restrictions to fibers use the already specified hypotheses on k and n. They add no condition that either statistic has to be realized.",
+      "nonvacuity": "The specification concerns a computed map on all pairs, including realized off-diagonal fibers such as the k=2,n=1 input with identity permutation and zero color.",
+      "quantifiers": "Equation (5.7) covers each pair of nonnegative α,β at most n. The universal input assertion applies to all such fibers with the same map.",
+      "scope_and_credit": "Peter Kagey posed the construction problem in arXiv:2112.05281v1 §5.3 and gave the normalized count identity in Lemma 3.7. The centralizer embedding is raised as a possible route in the following paragraph. Peter Kagey and Kai Mawhinney give the explicit written construction and proof in arXiv:2602.11061v1.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "aad83f2f22ec17c638fd9c7ff524a4f380621a72bd82eedd9fbf32323a65cf2b",
+  "repository": "lean4human/L4H-20261207-224004-A1F8-KageyExplicitCycleColoredFixedPointBijection",
+  "reviewer_operation": "site-review-00fVfr7J_qbewJ6UDHUQIqU8-4SfTHpnZmcQxdo6z2Q",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Kagey, arXiv:2112.05281v1, §5.3, printed pp. 20–21, equation (5.7): “Cₖ(n, α) × Fₖ(n, β) → Cₖ(n, β) × Fₖ(n, α).” The next sentence reads “This bijection has proven to be elusive to construct outside of the special cases where n = 1 or k = 1.” The frozen statement accounts for all positive sizes and all admissible pairs of statistics through its full product quantifier. The fixed construction in arXiv:2602.11061v1 Definitions 1.5–1.10 and 3.6 gives the output being verified, and the involution restricts to mutually inverse maps on the two specified fibers, including empty fibers. The embedding suggested on printed p. 21 is an optional route. The historical question and later written resolution are credited separately.",
+  "source_digest": "5162012c4633b0ee2ca94786d505589e4ff19e8140de1bf2bed26c2c65a00a58",
+  "target_id": "proposition"
+}
